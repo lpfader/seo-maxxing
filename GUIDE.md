@@ -6,27 +6,7 @@ How to edit:
 
 - `## C1 · Title` gives a check its plain-English title. The paragraphs under it are the explanation, and a list of links at the end becomes its "Learn more" links.
 - `## 2. Title` gives section 2 a plain-English name, and the paragraph under it describes the section.
-- `## Words you'll see` is the glossary on the website.
 - A check with no entry here still shows on the website, using its wording from CHECKLIST.md.
-
-## Words you'll see
-
-- **SEO**: search engine optimisation. Making your site easy for Google to find, understand and recommend.
-- **Google Search Console**: Google's free dashboard that shows how your site does in Google search.
-- **Crawling**: Google's robot (Googlebot) visiting your pages to read them.
-- **Index**: Google's huge library of pages. A page must be in the index to appear in search. "Indexed" means it's in.
-- **Ranking**: where your page appears in the results for a search. Position 1 is the top.
-- **URL**: a page's web address, like `https://example.com/about`.
-- **HTML**: the code a web page is made of. You can see it with right-click → View page source.
-- **robots.txt**: a small file that tells search engines which parts of a site to stay out of.
-- **Sitemap**: a file that lists the pages you want Google to find.
-- **Redirect**: an automatic forward from an old address to a new one.
-- **404**: the "page not found" message.
-- **Canonical**: the one official address of a page that can be reached at several addresses.
-- **Structured data**: hidden labels in a page's code that describe things like prices, reviews or events.
-- **Snippet**: the title and short description Google shows for a page in results.
-- **Backlink**: a link to your site from another website.
-- **Core Web Vitals**: Google's three measurements of how fast and stable a page feels.
 
 ## 1. Get set up
 

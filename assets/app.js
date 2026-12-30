@@ -146,13 +146,13 @@
   // ---- Parse GUIDE.md ----
 
   function parseGuide(md) {
-    const guide = { items: {}, sections: {}, glossary: '' };
+    const guide = { items: {}, sections: {} };
     let cur = null;
     for (const line of md.replace(/\r/g, '').split('\n')) {
       let m;
       if ((m = line.match(/^## ([A-Z]+\d+)\s*[·:—–-]\s*(.+)/))) { cur = guide.items[m[1]] = { title: m[2].trim(), lines: [] }; continue; }
       if ((m = line.match(/^## (\d+)\.\s*(.+)/))) { cur = guide.sections[m[1]] = { title: m[2].trim(), lines: [] }; continue; }
-      if ((m = line.match(/^## (.+)/))) { cur = /word|glossary/i.test(m[1]) ? (guide.glossaryEntry = { title: m[1].trim(), lines: [] }) : null; continue; }
+      if (/^## /.test(line)) { cur = null; continue; }
       if (/^# /.test(line)) { cur = null; continue; }
       if (cur) cur.lines.push(line);
     }
@@ -182,7 +182,6 @@
 
   function render() {
     renderHeroStats();
-    renderGlossary();
     renderSections();
     renderExtras();
     update();
@@ -201,15 +200,6 @@
     if (checked) stats.push(['Checked against Google', checked[1]]);
     $('#hero-stats').replaceChildren(...stats.map(([k, v]) =>
       h('div', null, h('dt', null, k), h('dd', { class: typeof v === 'string' ? 'text' : null }, v))));
-  }
-
-  function renderGlossary() {
-    const g = guide.glossaryEntry;
-    const box = $('#glossary');
-    if (!g) { box.hidden = true; return; }
-    box.hidden = false;
-    $('#glossary-title').textContent = g.title;
-    $('#glossary-body').innerHTML = blocks(g.lines);
   }
 
   function renderSections() {

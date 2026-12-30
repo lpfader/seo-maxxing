@@ -82,7 +82,7 @@ The website builds itself from two files every time it loads, so **edit them and
 | To change | Edit |
 |---|---|
 | The checks | `CHECKLIST.md` |
-| Beginner explanations, links, glossary | `GUIDE.md` |
+| Beginner explanations and links | `GUIDE.md` |
 | Page wording (hero, "Start here", footer) | `index.html` |
 | Colours, fonts, spacing | `assets/style.css` (colours are variables at the top) |
 | Behaviour | `assets/app.js` |

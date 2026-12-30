@@ -1,33 +1,26 @@
 /* seo-maxxing site script.
  *
- * The checklist itself is NOT in this file. The page downloads CHECKLIST.md
- * and builds itself from it, so editing CHECKLIST.md updates the website.
- * Keep each check on one line in this form:
+ * The words on the page are NOT in this file. The page reads two files:
  *
- *   - [ ] **C1** (P1) 🔑 What must be true. *Check: how to check it.*
+ *   CHECKLIST.md  the checks, their order and priority
+ *   GUIDE.md      plain-English titles, explanations and links, matched by ID
  *
- * `## 1. Name` starts a numbered section, `### Name` a sub-group, and a
- * `## Name` without a number (like "Skip these") becomes a card at the end.
+ * Edit those and the website updates. See README.md for the format.
  */
 (() => {
   'use strict';
 
   // ---- Settings: change these if the repo moves ----
   const CONFIG = {
-    source: 'CHECKLIST.md',
+    checklist: 'CHECKLIST.md',
+    guide: 'GUIDE.md',
     repo: 'https://github.com/lpfader/seo-maxxing',
     branch: 'main',
   };
 
-  const STORE_KEY = 'seo-maxxing:audit:v1';
+  const STORE_KEY = 'seo-maxxing:ticks:v2';
   const THEME_KEY = 'seo-maxxing:theme';
-  const STATUS = {
-    pass: { label: 'Pass', word: '' },
-    fail: { label: 'Fail', word: 'FAIL' },
-    na: { label: 'N/A', word: 'N/A' },
-    needs: { label: 'Needs you', word: 'NEEDS YOU' },
-  };
-  const WORD_TO_STATUS = { 'FAIL': 'fail', 'N/A': 'na', 'NEEDS YOU': 'needs' };
+  const PRIORITY = { P1: 'Must do', P2: 'Should do', P3: 'Nice to have' };
 
   // ---- Small helpers ----
 
@@ -36,7 +29,7 @@
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode: still works, just not saved */ } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode: works, just not saved */ } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
   };
 
@@ -59,7 +52,7 @@
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  // Same rule GitHub uses for heading anchors, so links like CHECKLIST.md#2-crawling-and-indexing work here too.
+  // Same rule GitHub uses for heading anchors, so CHECKLIST.md#2-crawling-and-indexing links work here too.
   const slug = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
 
   // Inline Markdown: `code`, **bold**, *italic*, [links](url). Everything else is escaped.
@@ -85,333 +78,292 @@
     return `<a href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
   }
 
-  const plain = (md) => md.replace(/`([^`]+)`/g, '$1').replace(/\*+/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  // Paragraphs and bullet lists. A list made only of links becomes a "Learn more" box.
+  function blocks(lines) {
+    const out = [];
+    let para = [];
+    let list = [];
+    const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`); para = []; };
+    const flushList = () => {
+      if (!list.length) return;
+      const onlyLinks = list.every((li) => /^\[[^\]]+\]\([^)]+\)$/.test(li.trim()));
+      out.push(onlyLinks
+        ? `<div class="learn"><p class="learn-title">Learn more</p><ul>${list.map((li) => `<li>${inline(li)}</li>`).join('')}</ul></div>`
+        : `<ul>${list.map((li) => `<li>${inline(li)}</li>`).join('')}</ul>`);
+      list = [];
+    };
+    for (const line of lines) {
+      const m = line.match(/^\s*[-*] (.+)/);
+      if (m) { flushPara(); list.push(m[1]); }
+      else if (!line.trim()) { flushPara(); flushList(); }
+      else { flushList(); para.push(line.trim()); }
+    }
+    flushPara(); flushList();
+    return out.join('');
+  }
 
   // ---- Parse CHECKLIST.md ----
 
   const ITEM_RE = /^- \[[ xX]\] \*\*([A-Z]+\d+)\*\*\s*(?:\((P[1-3])\))?\s*(.*)$/;
-  const FIELD_RE = /^\*\*(.+?):\*\*\s*(.*)$/;
 
-  function parse(md) {
+  function parseChecklist(md) {
     const lines = md.replace(/\r/g, '').split('\n');
-    const doc = { title: '', fields: [], sections: [], items: [], lines };
+    const doc = { sections: [], items: [] };
     let sec = null;
     let group = null;
 
-    lines.forEach((line, i) => {
+    for (const line of lines) {
       let m;
-      if ((m = line.match(/^# (.+)/))) { doc.title = m[1].trim(); return; }
       if ((m = line.match(/^## (?:(\d+)\.\s+)?(.+)/))) {
         sec = { num: m[1] || null, title: m[2].trim(), id: slug(line.slice(3)), intro: [], groups: [], list: [] };
         group = { title: null, id: null, items: [] };
         sec.groups.push(group);
         doc.sections.push(sec);
-        return;
+        continue;
       }
-      if (!sec) {
-        if ((m = line.match(FIELD_RE))) doc.fields.push({ label: m[1].trim(), value: m[2].trim(), line: i });
-        return;
-      }
+      if (!sec) continue;
       if ((m = line.match(/^### (.+)/))) {
         group = { title: m[1].trim(), id: slug(m[1]), items: [] };
         sec.groups.push(group);
-        return;
+        continue;
       }
       if ((m = line.match(ITEM_RE))) {
         let rest = m[3];
         const key = rest.includes('🔑');
         rest = rest.replace(/🔑\s*/g, '').trim();
-        let hint = '';
-        const hm = rest.match(/^(.*?)\s*\*([^*]+)\*\s*$/);
-        if (hm && hm[1]) { rest = hm[1]; hint = hm[2]; }
-        const item = { id: m[1], priority: m[2] || '', key, text: rest, hint, line: i, section: sec, group };
+        const item = { id: m[1], priority: m[2] || '', key, text: rest, section: sec, group };
         group.items.push(item);
         doc.items.push(item);
-        return;
+        continue;
       }
-      if ((m = line.match(/^- (.+)/))) { sec.list.push(m[1]); return; }
+      if ((m = line.match(/^- (.+)/))) { sec.list.push(m[1]); continue; }
       if (line.trim() && sec.groups.length === 1 && !group.items.length) sec.intro.push(line.trim());
-    });
-
+    }
     doc.sections.forEach((s) => { s.groups = s.groups.filter((g) => g.items.length); });
     return doc;
   }
 
-  // ---- State (saved in this browser only) ----
+  // ---- Parse GUIDE.md ----
+
+  function parseGuide(md) {
+    const guide = { items: {}, sections: {}, glossary: '' };
+    let cur = null;
+    for (const line of md.replace(/\r/g, '').split('\n')) {
+      let m;
+      if ((m = line.match(/^## ([A-Z]+\d+)\s*[·:—–-]\s*(.+)/))) { cur = guide.items[m[1]] = { title: m[2].trim(), lines: [] }; continue; }
+      if ((m = line.match(/^## (\d+)\.\s*(.+)/))) { cur = guide.sections[m[1]] = { title: m[2].trim(), lines: [] }; continue; }
+      if ((m = line.match(/^## (.+)/))) { cur = /word|glossary/i.test(m[1]) ? (guide.glossaryEntry = { title: m[1].trim(), lines: [] }) : null; continue; }
+      if (/^# /.test(line)) { cur = null; continue; }
+      if (cur) cur.lines.push(line);
+    }
+    return guide;
+  }
+
+  // ---- State: which checks are ticked, and which groups are skipped ----
 
   let doc = null;
+  let guide = { items: {}, sections: {} };
   let state = loadState();
-  const filters = { priority: 'all', keyOnly: false, hideDone: false, q: '' };
+  let priorityFilter = 'all';
 
   function loadState() {
     try {
       const s = JSON.parse(store.get(STORE_KEY) || 'null');
-      if (s && typeof s === 'object') return { fields: s.fields || {}, items: s.items || {} };
+      if (s && typeof s === 'object') return { done: s.done || {}, skipped: s.skipped || {} };
     } catch (e) { /* corrupt: start fresh */ }
-    return { fields: {}, items: {} };
+    return { done: {}, skipped: {} };
   }
-  function saveState() { store.set(STORE_KEY, JSON.stringify(state)); }
+  const saveState = () => store.set(STORE_KEY, JSON.stringify(state));
 
-  const getItem = (id) => state.items[id] || { status: '', note: '' };
-  function setItem(id, patch) {
-    const next = { ...getItem(id), ...patch };
-    if (!next.status && !next.note) delete state.items[id];
-    else state.items[id] = next;
-    saveState();
-    updateItem(id);
-    updateProgress();
-  }
+  const isSkipped = (it) => !!(it.group.id && state.skipped[it.group.id]);
+  const isDone = (it) => !!state.done[it.id] || isSkipped(it);
 
   // ---- Render ----
 
   function render() {
     renderHeroStats();
-    renderFields();
+    renderGlossary();
     renderSections();
     renderExtras();
-    doc.items.forEach((it) => updateItem(it.id));
-    updateProgress();
-    applyFilters();
+    update();
     setupScrollSpy();
     if (location.hash) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) target.scrollIntoView();
+      if (target) openAndScroll(target);
     }
   }
 
   function renderHeroStats() {
     const p1 = doc.items.filter((i) => i.priority === 'P1').length;
-    const keys = doc.items.filter((i) => i.key).length;
-    const numbered = doc.sections.filter((s) => s.num).length;
     const sources = doc.sections.find((s) => /^sources$/i.test(s.title));
     const checked = sources && sources.intro.join(' ').match(/Checked ([A-Z][a-z]+ \d{4})/);
-    const stats = [
-      ['Checks', doc.items.length],
-      ['P1 checks to do first', p1],
-      ['Sections', numbered],
-      checked ? ['Checked against Google', checked[1]] : ['Need access 🔑', keys],
-    ];
-    $('#hero-stats').replaceChildren(...stats.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', { class: typeof v === 'string' ? 'text' : null }, v))));
+    const stats = [['Checks', doc.items.length], ['Must-dos', p1]];
+    if (checked) stats.push(['Checked against Google', checked[1]]);
+    $('#hero-stats').replaceChildren(...stats.map(([k, v]) =>
+      h('div', null, h('dt', null, k), h('dd', { class: typeof v === 'string' ? 'text' : null }, v))));
   }
 
-  function renderFields() {
-    const form = $('#audit-fields');
-    form.replaceChildren(...doc.fields.map((f, i) => {
-      const id = `field-${i}`;
-      const isDate = /^date$/i.test(f.label);
-      const isSite = /^site$/i.test(f.label);
-      const input = h('input', {
-        id, type: isDate ? 'date' : isSite ? 'url' : 'text',
-        placeholder: isSite ? 'https://example.com' : '',
-        value: state.fields[f.label] ?? f.value ?? '',
-        oninput: (e) => { state.fields[f.label] = e.target.value; saveState(); },
-      });
-      if (isDate && !input.value) {
-        // Prefill today's date, without saving it until the user edits.
-        const d = new Date();
-        input.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        state.fields[f.label] = input.value;
-      }
-      return h('div', { class: 'field' }, h('label', { for: id }, f.label), input);
-    }));
+  function renderGlossary() {
+    const g = guide.glossaryEntry;
+    const box = $('#glossary');
+    if (!g) { box.hidden = true; return; }
+    box.hidden = false;
+    $('#glossary-title').textContent = g.title;
+    $('#glossary-body').innerHTML = blocks(g.lines);
   }
 
   function renderSections() {
-    const wrap = $('#sections');
     const toc = h('ol');
     const nodes = [];
 
     doc.sections.filter((s) => s.num).forEach((sec) => {
-      const total = sec.groups.reduce((n, g) => n + g.items.length, 0);
-      const section = h('section', { class: 'cl-section', id: sec.id, 'aria-labelledby': `${sec.id}-title`, dataset: { section: sec.id } },
+      const g = guide.sections[sec.num];
+      const title = g ? g.title : sec.title;
+      const intro = g ? blocks(g.lines) : sec.intro.map((p) => `<p>${inline(p)}</p>`).join('');
+      nodes.push(h('section', { class: 'cl-section', id: sec.id, 'aria-labelledby': `${sec.id}-title` },
         h('header', { class: 'cl-head' },
-          h('span', { class: 'cl-num', 'aria-hidden': 'true' }, sec.num.padStart(2, '0')),
-          h('h3', { id: `${sec.id}-title` }, sec.title),
-          h('span', { class: 'cl-count', 'data-count': sec.id }, `0/${total}`)),
-        sec.intro.map((p) => h('p', { class: 'cl-intro', html: inline(p) })),
-        sec.groups.map(renderGroup));
-      nodes.push(section);
+          h('span', { class: 'cl-num', 'aria-hidden': 'true', 'data-num': sec.num }, sec.num),
+          h('div', { class: 'cl-head-text' },
+            h('h3', { id: `${sec.id}-title` }, title),
+            intro && h('div', { class: 'cl-intro', html: intro })),
+          h('span', { class: 'cl-count', 'data-count': sec.id })),
+        sec.groups.map(renderGroup)));
 
       toc.append(h('li', null, h('a', { href: `#${sec.id}`, 'data-toc': sec.id },
-        h('span', { class: 'toc-row' }, h('span', null, sec.title), h('span', { class: 'toc-count', 'data-toc-count': sec.id }, `0/${total}`)),
-        h('span', { class: 'toc-bar' }, h('span', { 'data-toc-bar': sec.id })))));
+        h('span', { class: 'toc-title' }, title),
+        h('span', { class: 'toc-count', 'data-toc-count': sec.id }))));
     });
 
     nodes.push(h('div', { class: 'empty-state', id: 'empty-state', hidden: true },
-      'No checks match these filters. ',
-      h('button', { class: 'btn btn-small', type: 'button', onclick: resetFilters }, 'Show all checks')));
+      'Nothing to show here. ',
+      h('button', { class: 'btn btn-small', type: 'button', onclick: () => setPriority('all') }, 'Show all checks')));
 
-    wrap.replaceChildren(...nodes);
+    $('#sections').replaceChildren(...nodes);
     $('#toc').replaceChildren(toc);
   }
 
   function renderGroup(group) {
     const children = [];
     if (group.title) {
-      const naBtn = h('button', { class: 'btn btn-small btn-ghost', type: 'button', 'data-na-group': group.id, onclick: () => toggleGroupNA(group) }, 'Doesn’t apply');
-      children.push(h('div', { class: 'group-head' }, h('h4', { id: group.id }, group.title), naBtn));
+      children.push(h('div', { class: 'group-head' },
+        h('h4', { id: group.id }, group.title),
+        h('button', { class: 'btn btn-small', type: 'button', 'data-skip': group.id, onclick: () => toggleSkip(group) }, 'Not my kind of site')));
     }
     children.push(h('ul', { class: 'items' }, group.items.map(renderItem)));
     return h('div', { class: 'group', 'data-group': group.id || '' }, children);
   }
 
   function renderItem(it) {
-    const panelId = `panel-${it.id}`;
+    const g = guide.items[it.id];
+    const title = g ? g.title : null;
+
     const checkbox = h('input', {
-      type: 'checkbox', class: 'check', 'aria-label': `${it.id} passes`,
-      onchange: (e) => setItem(it.id, { status: e.target.checked ? 'pass' : '' }),
-    });
-
-    const choices = h('fieldset', { class: 'status-choices' },
-      h('legend', null, `Result for ${it.id}`),
-      [...Object.entries(STATUS), ['', { label: 'Not checked' }]].map(([value, s]) =>
-        h('label', null,
-          h('input', { type: 'radio', name: `status-${it.id}`, value, onchange: () => setItem(it.id, { status: value }) }),
-          h('span', { 'data-s': value }, s.label))));
-
-    const note = h('textarea', {
-      'aria-label': `Notes for ${it.id}`,
-      placeholder: 'Evidence: URLs tested and what you saw',
-      oninput: (e) => setItem(it.id, { note: e.target.value }),
-    });
-
-    const panel = h('div', { class: 'item-panel', id: panelId, hidden: true }, choices, note);
-
-    const toggle = h('button', {
-      class: 'status-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': panelId,
-      onclick: () => {
-        const open = panel.hidden;
-        panel.hidden = !open;
-        toggle.setAttribute('aria-expanded', String(open));
-        updateItem(it.id);
-        if (open) note.focus({ preventScroll: true });
+      type: 'checkbox', class: 'check', 'aria-label': `Done: ${title || it.id}`,
+      onchange: (e) => {
+        if (e.target.checked) state.done[it.id] = true; else delete state.done[it.id];
+        saveState();
+        update();
       },
-      html: '<span class="status-label">Add result</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     });
 
-    return h('li', { class: 'item', id: it.id.toLowerCase(), dataset: { id: it.id, priority: it.priority } },
+    const tags = h('span', { class: 'item-tags' },
+      it.priority && h('span', { class: `pill ${it.priority.toLowerCase()}` }, PRIORITY[it.priority]),
+      it.key && h('span', { class: 'pill key', title: 'You need to sign in to a tool like Search Console, or make a decision' }, '🔑 Needs a login'));
+
+    const summary = h('summary', null,
+      h('span', { class: 'item-head' },
+        h('span', { class: 'item-title', html: title ? inline(title) : inline(it.text) }),
+        tags),
+      h('span', { class: 'chevron', 'aria-hidden': 'true' }));
+
+    // With no GUIDE.md entry, the checklist wording is already the title, so there's nothing more to show.
+    const body = g && h('div', { class: 'explain' }, h('div', { class: 'explain-text', html: blocks(g.lines) }));
+
+    return h('li', { class: 'item', id: it.id.toLowerCase(), dataset: { priority: it.priority } },
       checkbox,
-      h('div', { class: 'item-body' },
-        h('div', { class: 'item-meta' },
-          h('span', { class: 'item-id' }, it.id),
-          it.priority && h('span', { class: `pill ${it.priority.toLowerCase()}` }, it.priority),
-          it.key && h('span', { class: 'pill key', title: 'Needs a login or a decision from you' }, '🔑 Access')),
-        h('p', { class: 'item-text', html: inline(it.text) }),
-        it.hint && h('p', { class: 'item-hint', html: inline(`*${it.hint}*`) }),
-        h('p', { class: 'item-note', hidden: true })),
-      toggle,
-      panel);
+      h('details', null, summary, body));
   }
 
   function renderExtras() {
     const cards = doc.sections.filter((s) => !s.num).map((sec) => {
       const kind = /skip/i.test(sec.title) ? 'skip' : /source/i.test(sec.title) ? 'sources' : '';
+      const heading = kind === 'skip' ? 'Don’t waste time on these' : sec.title;
       return h('section', { class: `extra ${kind}`, id: sec.id },
-        h('h2', null, sec.title),
+        h('h2', null, heading),
         sec.intro.map((p) => h('p', { html: inline(p) })),
         sec.list.length && h('ul', null, sec.list.map((li) => h('li', { html: inline(li) }))));
     });
     $('#extras').replaceChildren(...cards);
   }
 
-  // ---- Update ----
+  // ---- Update ticks, counts and filters ----
 
-  const itemEls = new Map();
-  const itemEl = (id) => {
-    if (!itemEls.has(id)) itemEls.set(id, document.getElementById(id.toLowerCase()));
-    return itemEls.get(id);
-  };
-
-  function updateItem(id) {
-    const li = itemEl(id);
-    if (!li) return;
-    const { status, note } = getItem(id);
-    li.dataset.status = status || '';
-    $('.check', li).checked = status === 'pass';
-    $('.status-label', li).textContent = status ? STATUS[status].label : 'Add result';
-    $$('.status-choices input', li).forEach((r) => { r.checked = r.value === (status || ''); });
-    const ta = $('textarea', li);
-    if (document.activeElement !== ta) ta.value = note || '';
-    const preview = $('.item-note', li);
-    preview.textContent = note || '';
-    preview.hidden = !note || !$('.item-panel', li).hidden;
-  }
-
-  function updateProgress() {
+  function update() {
     const total = doc.items.length;
-    const counts = { pass: 0, fail: 0, na: 0, needs: 0 };
-    doc.items.forEach((it) => { const s = getItem(it.id).status; if (s) counts[s]++; });
-    const done = counts.pass + counts.fail + counts.na + counts.needs;
+    const done = doc.items.filter(isDone).length;
 
-    const parts = [`<strong>${done}</strong> of ${total} checked`];
-    for (const [k, s] of Object.entries(STATUS)) {
-      if (counts[k]) parts.push(`<span class="dot bg-${k}"></span>${counts[k]} ${s.label.toLowerCase()}`);
-    }
-    $('#progress-text').innerHTML = parts.join('');
-    $('#progress-bar').replaceChildren(...Object.keys(STATUS).map((k) =>
-      h('span', { class: `bg-${k}`, style: `width:${total ? (counts[k] / total) * 100 : 0}%` })));
+    doc.items.forEach((it) => {
+      const li = document.getElementById(it.id.toLowerCase());
+      li.classList.toggle('done', isDone(it));
+      $('.check', li).checked = isDone(it);
+      $('.check', li).disabled = isSkipped(it);
+      li.hidden = isSkipped(it) || (priorityFilter !== 'all' && it.priority !== priorityFilter);
+    });
 
+    $('#progress-text').innerHTML = done === total
+      ? '<strong>All done.</strong> Great work. Come back in a few months and check again.'
+      : `<strong>${done}</strong> of ${total} done`;
+    $('#progress-fill').style.width = `${total ? (done / total) * 100 : 0}%`;
+
+    let anyVisible = false;
     doc.sections.filter((s) => s.num).forEach((sec) => {
       const items = sec.groups.flatMap((g) => g.items);
-      const n = items.filter((it) => getItem(it.id).status).length;
-      const label = `${n}/${items.length}`;
+      const n = items.filter(isDone).length;
+      const complete = n === items.length;
+      const label = complete ? 'Done' : `${n} of ${items.length}`;
       $(`[data-count="${sec.id}"]`).textContent = label;
-      $(`[data-toc-count="${sec.id}"]`).textContent = label;
-      $(`[data-toc-bar="${sec.id}"]`).style.width = `${items.length ? (n / items.length) * 100 : 0}%`;
-      document.getElementById(sec.id).classList.toggle('complete', n === items.length);
-      sec.groups.filter((g) => g.title).forEach((g) => {
-        const allNA = g.items.every((it) => getItem(it.id).status === 'na');
-        const btn = $(`[data-na-group="${g.id}"]`);
-        btn.textContent = allNA ? 'It applies after all' : 'Doesn’t apply';
-        btn.closest('.group').classList.toggle('not-applicable', allNA);
-      });
-    });
-
-    if (filters.hideDone) applyFilters();
-  }
-
-  function toggleGroupNA(group) {
-    const allNA = group.items.every((it) => getItem(it.id).status === 'na');
-    group.items.forEach((it) => setItem(it.id, { status: allNA ? '' : 'na' }));
-    toast(allNA ? `${group.title}: back in the audit` : `${group.title}: marked N/A`);
-  }
-
-  // ---- Filters ----
-
-  function applyFilters() {
-    const q = filters.q.trim().toLowerCase();
-    let visibleCount = 0;
-    doc.items.forEach((it) => {
-      const s = getItem(it.id);
-      const hay = `${it.id} ${plain(it.text)} ${plain(it.hint)} ${s.note || ''}`.toLowerCase();
-      const show =
-        (filters.priority === 'all' || it.priority === filters.priority) &&
-        (!filters.keyOnly || it.key) &&
-        (!filters.hideDone || !s.status) &&
-        (!q || hay.includes(q));
-      itemEl(it.id).hidden = !show;
-      if (show) visibleCount++;
-    });
-    $$('.group').forEach((g) => { g.hidden = !$$('.item', g).some((li) => !li.hidden); });
-    doc.sections.filter((s) => s.num).forEach((sec) => {
+      $(`[data-toc-count="${sec.id}"]`).textContent = complete ? '✓' : `${n}/${items.length}`;
       const el = document.getElementById(sec.id);
-      el.hidden = !$$('.item', el).some((li) => !li.hidden);
-      const tocLink = $(`[data-toc="${sec.id}"]`);
-      if (tocLink) tocLink.parentElement.hidden = el.hidden;
+      el.classList.toggle('complete', complete);
+      $('.cl-num', el).textContent = complete ? '✓' : sec.num;
+
+      sec.groups.filter((g) => g.title).forEach((g) => {
+        const skipped = !!state.skipped[g.id];
+        const btn = $(`[data-skip="${g.id}"]`);
+        btn.textContent = skipped ? 'Show these again' : 'Not my kind of site';
+        btn.closest('.group').classList.toggle('skipped', skipped);
+      });
+
+      $$('.group', el).forEach((grp) => {
+        const head = $('.group-head', grp);
+        const visible = $$('.item', grp).some((li) => !li.hidden);
+        // Skippable groups keep their heading (and "Show these again" button) unless a filter hides them.
+        grp.hidden = head ? priorityFilter !== 'all' && !visible : !visible;
+      });
+      el.hidden = !$$('.group', el).some((grp) => !grp.hidden);
+      $(`[data-toc="${sec.id}"]`).parentElement.hidden = el.hidden;
+      if (!el.hidden) anyVisible = true;
     });
-    $('#empty-state').hidden = visibleCount > 0;
+    $('#empty-state').hidden = anyVisible;
+  }
+
+  function toggleSkip(group) {
+    if (state.skipped[group.id]) delete state.skipped[group.id];
+    else state.skipped[group.id] = true;
+    saveState();
+    update();
   }
 
   function setPriority(p) {
-    filters.priority = p;
+    priorityFilter = p;
     $$('#filter-priority button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.priority === p)));
-    applyFilters();
+    update();
   }
 
-  function resetFilters() {
-    filters.keyOnly = false; filters.hideDone = false; filters.q = '';
-    $('#filter-key').checked = false; $('#filter-open').checked = false; $('#filter-search').value = '';
-    setPriority('all');
+  function openAndScroll(target) {
+    const details = target.matches('.item') ? $('details', target) : null;
+    if (details) details.open = true;
+    target.scrollIntoView();
   }
 
   // ---- Table of contents highlight ----
@@ -433,131 +385,41 @@
     $$('.cl-section').forEach((s) => obs.observe(s));
   }
 
-  // ---- Export / import Markdown (same format agents write in audits/) ----
+  // ---- Controls ----
 
-  function toMarkdown() {
-    const fieldsByLine = new Map(doc.fields.map((f) => [f.line, f]));
-    const itemsByLine = new Map(doc.items.map((it) => [it.line, it]));
-    const out = [];
-    doc.lines.forEach((line, i) => {
-      const f = fieldsByLine.get(i);
-      if (f) { out.push(`**${f.label}:** ${state.fields[f.label] || ''}`.trimEnd()); return; }
-      const it = itemsByLine.get(i);
-      if (!it) { out.push(line); return; }
-      const { status, note } = getItem(it.id);
-      out.push(line.replace(/^- \[[ xX]\]/, status === 'pass' ? '- [x]' : '- [ ]'));
-      const text = (note || '').trim().replace(/\s*\n\s*/g, ' ');
-      if (status && status !== 'pass') out.push(`  Result: ${STATUS[status].word}${text ? `: ${text}` : ''}`);
-      else if (text) out.push(`  Result: ${text}`);
-    });
-    return out.join('\n');
-  }
+  function setupControls() {
+    $$('#filter-priority button').forEach((b) => b.addEventListener('click', () => setPriority(b.dataset.priority)));
+    $$('[data-start-p1]').forEach((a) => a.addEventListener('click', () => setPriority('P1')));
 
-  function fromMarkdown(text) {
-    const items = {};
-    const fields = {};
-    let cur = null;
-    for (const line of text.replace(/\r/g, '').split('\n')) {
-      let m;
-      if ((m = line.match(FIELD_RE)) && doc.fields.some((f) => f.label === m[1].trim())) { fields[m[1].trim()] = m[2].trim(); cur = null; continue; }
-      if ((m = line.match(/^- \[([ xX])\] \*\*([A-Z]+\d+)\*\*/))) {
-        cur = { status: m[1] === ' ' ? '' : 'pass', note: '' };
-        items[m[2]] = cur;
-        continue;
+    // Links to a check (like "#c1" in an explanation) open it.
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if (target && target.matches('.item')) {
+        e.preventDefault();
+        if (target.hidden) setPriority('all');
+        openAndScroll(target);
+        history.replaceState(null, '', a.getAttribute('href'));
       }
-      if (cur && (m = line.match(/^\s+Result:\s*(.*)$/))) {
-        const w = m[1].match(/^(FAIL|N\/A|NEEDS YOU)\b[\s:.,—–-]*(.*)$/i);
-        if (w) { cur.status = WORD_TO_STATUS[w[1].toUpperCase()]; cur.note = w[2].trim(); }
-        else cur.note = [cur.note, m[1].trim()].filter(Boolean).join(' ');
-        continue;
-      }
-      if (cur && /^\s+\S/.test(line)) { cur.note = [cur.note, line.trim()].filter(Boolean).join(' '); continue; }
-      if (!/^\s/.test(line)) cur = null;
-    }
-    for (const id of Object.keys(items)) if (!items[id].status && !items[id].note) delete items[id];
-    return { fields, items };
-  }
-
-  function fileName() {
-    const site = Object.entries(state.fields).find(([k]) => /^site$/i.test(k));
-    if (site && site[1]) {
-      try {
-        const u = new URL(/^https?:\/\//i.test(site[1]) ? site[1] : `https://${site[1]}`);
-        return `${u.hostname.replace(/^www\./, '')}.md`;
-      } catch (e) { /* fall through */ }
-    }
-    return 'seo-audit.md';
-  }
-
-  // ---- Toolbar actions ----
-
-  let toastTimer;
-  function toast(msg) {
-    const t = $('#toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
-  }
-
-  function setupActions() {
-    $('#btn-download').addEventListener('click', () => {
-      const blob = new Blob([toMarkdown()], { type: 'text/markdown' });
-      const a = h('a', { href: URL.createObjectURL(blob), download: fileName() });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      toast(`Saved ${fileName()}`);
     });
 
-    $('#btn-copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(toMarkdown()); toast('Audit copied as Markdown'); }
-      catch (e) { toast('Copy failed. Use Download instead.'); }
-    });
-
-    const fileInput = $('#file-input');
-    $('#btn-open').addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', async () => {
-      const file = fileInput.files[0];
-      fileInput.value = '';
-      if (!file) return;
-      const loaded = fromMarkdown(await file.text());
-      const n = Object.keys(loaded.items).length;
-      if (!n && !Object.keys(loaded.fields).length) { toast('That file doesn’t look like an audit'); return; }
-      state = loaded;
-      saveState();
-      renderFields();
-      doc.items.forEach((it) => updateItem(it.id));
-      updateProgress();
-      applyFilters();
-      toast(`Loaded ${file.name}: ${n} results`);
-    });
-
-    // Two-step clear, so one stray click can't wipe an audit.
+    // Two-step "Start over", so one stray click can't wipe your ticks.
     const reset = $('#btn-reset');
     let armed = null;
     reset.addEventListener('click', () => {
       if (!armed) {
-        reset.textContent = 'Click again to clear';
+        reset.textContent = 'Click again to untick everything';
         reset.classList.add('btn-danger');
-        armed = setTimeout(() => { armed = null; reset.textContent = 'Clear'; reset.classList.remove('btn-danger'); }, 3500);
+        armed = setTimeout(() => { armed = null; reset.textContent = 'Start over'; reset.classList.remove('btn-danger'); }, 3500);
         return;
       }
       clearTimeout(armed); armed = null;
-      reset.textContent = 'Clear'; reset.classList.remove('btn-danger');
-      state = { fields: {}, items: {} };
+      reset.textContent = 'Start over'; reset.classList.remove('btn-danger');
+      state = { done: {}, skipped: {} };
       store.del(STORE_KEY);
-      renderFields();
-      doc.items.forEach((it) => updateItem(it.id));
-      updateProgress();
-      applyFilters();
-      toast('Audit cleared');
+      update();
     });
-
-    $$('#filter-priority button').forEach((b) => b.addEventListener('click', () => setPriority(b.dataset.priority)));
-    $('#filter-key').addEventListener('change', (e) => { filters.keyOnly = e.target.checked; applyFilters(); });
-    $('#filter-open').addEventListener('change', (e) => { filters.hideDone = e.target.checked; applyFilters(); });
-    $('#filter-search').addEventListener('input', (e) => { filters.q = e.target.value; applyFilters(); });
-    $$('[data-start-p1]').forEach((a) => a.addEventListener('click', () => setPriority('P1')));
 
     // Keep the scroll offset in step with the real toolbar height.
     const tb = $('#toolbar');
@@ -577,22 +439,29 @@
 
   // ---- Start ----
 
+  async function fetchText(path) {
+    const res = await fetch(path, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+    return res.text();
+  }
+
   async function start() {
     setupTheme();
+    const [checklist, guideText] = await Promise.allSettled([fetchText(CONFIG.checklist), fetchText(CONFIG.guide)]);
     try {
-      const res = await fetch(CONFIG.source, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      doc = parse(await res.text());
+      if (checklist.status !== 'fulfilled') throw checklist.reason;
+      doc = parseChecklist(checklist.value);
       if (!doc.items.length) throw new Error('no checks found');
     } catch (err) {
       const local = location.protocol === 'file:';
       $('#progress-text').textContent = 'Couldn’t load the checklist.';
       $('#sections').replaceChildren(h('p', { class: 'notice', html: local
         ? 'Browsers block this page from reading <code>CHECKLIST.md</code> when it’s opened as a file. In this folder, run <code>python -m http.server</code> and open <a href="http://localhost:8000">localhost:8000</a>.'
-        : `Couldn’t load <code>${esc(CONFIG.source)}</code> (${esc(err.message)}). Read it on <a href="${esc(CONFIG.repo)}/blob/${esc(CONFIG.branch)}/CHECKLIST.md">GitHub</a>.` }));
+        : `Couldn’t load the checklist (${esc(err.message)}). You can read it on <a href="${esc(CONFIG.repo)}/blob/${esc(CONFIG.branch)}/CHECKLIST.md">GitHub</a>.` }));
       return;
     }
-    setupActions();
+    if (guideText.status === 'fulfilled') guide = parseGuide(guideText.value);
+    setupControls();
     render();
   }
 

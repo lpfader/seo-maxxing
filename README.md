@@ -2,7 +2,7 @@
 
 **A checklist that gets the most out of a website's SEO.** 84 checks in priority order, based on Google's own guidance (checked December 2026). Run it by hand or with a coding agent.
 
-🌐 **[Use it on the website](https://lpfader.github.io/seo-maxxing/)**: tick checks, add notes, and download your audit.
+🌐 **[Use it on the website](https://lpfader.github.io/seo-maxxing/)**: a beginner-friendly version where every check is explained in plain English, with links to Google's help.
 ➡️ **[Read the full checklist](CHECKLIST.md)**
 
 ## How it works
@@ -74,18 +74,16 @@ The agent follows [AGENTS.md](AGENTS.md): it fills in `audits/<domain>.md` with 
 
 ## Editing the website
 
-The website builds itself from `CHECKLIST.md` every time it loads, so **to change a check, edit `CHECKLIST.md` and push**. Nothing else needs updating. Keep each check on one line in this form:
+The website builds itself from two files every time it loads, so **edit them and push**. Nothing else needs updating.
 
-```
-- [ ] **C1** (P1) 🔑 What must be true. *Check: how to check it.*
-```
-
-`## 1. Name` starts a numbered section, `### Name` a sub-group with a "Doesn't apply" button, and a `## Name` without a number (like "Skip these") becomes a card at the end.
+- **`CHECKLIST.md`** sets the checks, their order and priority. Keep each check on one line: `- [ ] **C1** (P1) 🔑 What must be true.` A `## 1. Name` heading starts a section, and a `### Name` heading starts a group the reader can mark "Not my kind of site".
+- **`GUIDE.md`** has the plain-English title, explanation and links the website shows for each check, matched by ID. The instructions are at the top of the file.
 
 | To change | Edit |
 |---|---|
 | The checks | `CHECKLIST.md` |
-| Page wording (hero, "How it works", footer) | `index.html` |
+| Beginner explanations, links, glossary | `GUIDE.md` |
+| Page wording (hero, "Start here", footer) | `index.html` |
 | Colours, fonts, spacing | `assets/style.css` (colours are variables at the top) |
 | Behaviour | `assets/app.js` |
 

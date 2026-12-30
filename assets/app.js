@@ -368,7 +368,13 @@
         const a = links.get(e.target.id);
         if (a) {
           a.classList.add('active');
-          if (window.matchMedia('(max-width: 999px)').matches) a.scrollIntoView({ block: 'nearest', inline: 'center' });
+          // On small screens the contents is a sideways strip. Slide only the strip,
+          // never the page (scrollIntoView would drag the page back up to it).
+          const strip = a.closest('ol');
+          if (strip && strip.scrollWidth > strip.clientWidth) {
+            const offset = a.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+            strip.scrollTo({ left: strip.scrollLeft + offset - (strip.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+          }
         }
       });
     }, { rootMargin: '-30% 0px -60% 0px' });

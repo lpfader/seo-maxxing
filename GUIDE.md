@@ -45,7 +45,7 @@ Google Search Console is Google's free dashboard for your website. It shows whic
 
 If Google finds spam on your site, a reviewer can apply a "manual action" that pushes pages down or removes them from search. Google also warns you if your site has been hacked. Both are rare, but if either has happened, fix it before anything else.
 
-**How:** In Search Console, open "Security & Manual Actions". Both reports should say no issues were detected.
+**How:** In Search Console, open the Manual actions report and the Security issues report. Both should say no issues were found.
 
 - [Google's help: Manual actions report](https://support.google.com/webmasters/answer/9044175)
 - [Google's help: Security issues report](https://support.google.com/webmasters/answer/9044101)
@@ -69,11 +69,12 @@ Before you change anything, save where you are now. Otherwise you can't tell lat
 
 ## S5 · Connect your site to Bing too
 
-Bing has its own version of Search Console. Bing's results also feed other search engines and some AI assistants, so it's worth five minutes.
+Bing is a separate search engine with its own free version of Search Console. It takes about five minutes once Google Search Console is set up.
 
-**How:** Sign in to Bing Webmaster Tools. You can import your site straight from Google Search Console.
+**How:** Sign in to Bing Webmaster Tools and choose Import. It copies your sites from Google Search Console, so you don't have to prove you own them again.
 
 - [Open Bing Webmaster Tools](https://www.bing.com/webmasters)
+- [Bing's help: import from Google Search Console](https://blogs.bing.com/webmaster/september-2019/Import-sites-from-Search-Console-to-Bing-Webmaster-Tools)
 
 ## 2. Can Google find your pages?
 
@@ -96,6 +97,7 @@ robots.txt is a small file at `yoursite.com/robots.txt` that tells search engine
 
 - [Introduction to robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro)
 - [Google's help: robots.txt report](https://support.google.com/webmasters/answer/6062598)
+- [How Google reads robots.txt, including when there isn't one](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec)
 
 ## C3 · No "noindex" on important pages
 
@@ -167,19 +169,21 @@ A sitemap can say when each page last changed. Google uses that date to decide w
 
 ## C11 · Moved pages forward to their new address
 
-When a page moves, a redirect sends visitors and Google to the new address. A "301" or "308" redirect means "moved for good" and passes the old page's credit on. Redirects that forward to another redirect (A → B → C) are slower and can break.
+When a page moves, a redirect sends visitors and Google to the new address. A "301" or "308" redirect means "moved for good" and passes the old page's credit on. Each redirect should go straight to the new page. Forwarding through several steps (A → B → C) slows things down, and Google stops following after 10 steps.
 
 **How:** Visit an old address and check where you land. Your website builder or SEO plugin usually has a "Redirects" setting where you can see and fix them all.
 
 - [Redirects and Google Search](https://developers.google.com/search/docs/crawling-indexing/301-redirects)
+- [How Google handles status codes and redirects](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes)
 
 ## C12 · Missing pages say "not found"
 
 When a page doesn't exist, your server should say so with a "404" (not found) or "410" (gone). If it shows a "sorry" page but tells Google everything is fine, Google calls it a "soft 404".
 
-**How:** Visit a made-up address on your site, like `yoursite.com/this-does-not-exist`. Then inspect that address in Search Console. It should report "Not found (404)", not "URL is on Google".
+**How:** Visit a made-up address on your site, like `yoursite.com/this-does-not-exist`. You should see a "not found" page, not your homepage. Then, in Search Console's Pages report, check whether "Soft 404" appears in the list of reasons pages aren't indexed.
 
 - [How Google handles status codes and soft 404s](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes)
+- [Google's help: Page indexing report](https://support.google.com/webmasters/answer/7440203)
 
 ## C13 · No broken links between your pages
 
@@ -237,7 +241,7 @@ Google prefers pages that load quickly and work well on phones, and so do your v
 
 "Largest Contentful Paint" measures how long the biggest thing on screen, usually the main image or headline, takes to appear. 2.5 seconds or less is good.
 
-**How:** Paste your address into PageSpeed Insights. Use the top section, which shows real visitors' experience. If it says there isn't enough data, your site is new or small. Use the "Diagnose performance issues" section below it as a guide instead.
+**How:** Paste your address into PageSpeed Insights. Use the top section, which shows real visitors' experience. If it says there isn't enough data, your site is new or small. Use the test results lower down as a guide instead.
 
 - [Open PageSpeed Insights](https://pagespeed.web.dev/)
 - [What Largest Contentful Paint means](https://web.dev/articles/lcp)
@@ -262,18 +266,19 @@ Google prefers pages that load quickly and work well on phones, and so do your v
 
 ## V4 · Images are small and the right size
 
-Big image files are the most common reason pages are slow. Setting each image's width and height lets the browser save space for it, so the page doesn't jump.
+Images are often the biggest part of a page, so large image files make pages slow. Setting each image's width and height lets the browser save space for it, so the page doesn't jump.
 
-**How:** PageSpeed Insights lists images that are too big. Shrink photos before you upload them, with a free tool like Squoosh. Most images can be a few hundred KB or less.
+**How:** PageSpeed Insights lists images that are too big. Shrink photos before you upload them, with a free tool like Squoosh. Make them as small as you can without them looking blurry.
 
 - [Squoosh: shrink images for free](https://squoosh.app/)
 - [Google's image best practices](https://developers.google.com/search/docs/appearance/google-images)
+- [Why images without a size make pages jump](https://web.dev/articles/cls)
 
 ## V5 · The top image loads first
 
 "Lazy loading" waits to load images until you scroll to them, which speeds pages up. But the main image at the top should load straight away, or it delays what people see first.
 
-**How:** Most website builders handle this for you. PageSpeed Insights warns you if your main image was lazy-loaded.
+**How:** Most website builders handle this for you. If you're not sure, PageSpeed Insights checks how your main image loads and flags problems.
 
 - [Lazy loading images, explained](https://web.dev/articles/browser-level-image-lazy-loading)
 
@@ -283,13 +288,13 @@ Most searches happen on phones. Text should be readable without zooming, buttons
 
 **How:** Open your site on a phone and do the main things a visitor would: read a page, use the menu, fill in a form.
 
-- [Mobile site best practices](https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing)
+- [Making a site work on every screen size](https://web.dev/articles/responsive-web-design-basics)
 
 ## V7 · No pop-up covers the page when it opens
 
-Pop-ups that cover the content as soon as someone arrives, like sign-up boxes or big ads, annoy visitors, and Google may rank those pages lower. Cookie notices and age checks that the law requires are fine.
+Pop-ups that cover the content as soon as someone arrives, like sign-up boxes or big ads, annoy visitors. Google says they also make your content harder for it to understand, which can hurt how you do in search. Pop-ups the law requires, like age checks, are fine.
 
-**How:** Open your pages on a phone in a private window. If something covers the content before you can read it, make it smaller or show it later.
+**How:** Open your pages on a phone in a private window. If something covers the content before you can read it, swap it for a small banner or show it later.
 
 - [Avoid intrusive pop-ups](https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials)
 
@@ -305,7 +310,7 @@ Some sites trap visitors by breaking the back button or sending them somewhere e
 
 Chat widgets, trackers and old plugins each add code that slows your pages down.
 
-**How:** Go through the plugins and tools installed on your site and remove any you no longer use. PageSpeed Insights also lists "Reduce unused JavaScript" with the worst offenders.
+**How:** Go through the plugins and tools installed on your site and remove any you no longer use. PageSpeed Insights also points out code that slows your pages down.
 
 - [Open PageSpeed Insights](https://pagespeed.web.dev/)
 
@@ -315,7 +320,7 @@ Small pieces of text on each page tell Google and searchers what the page is abo
 
 ## O1 · Every page has a clear, unique title
 
-The page title is the blue clickable headline in Google's results, and the text on the browser tab. It's Google's strongest clue about what the page is.
+The page title is the text on the browser tab, and usually what Google shows as the blue clickable headline in its results. If a title is vague or the same on every page, Google may write its own instead.
 
 **How:** Search Google for `site:yourdomain.com` to see your titles. Each one should be different and say what's on the page, like "Emergency plumber in Leeds | Smith Plumbing", not "Home". Change titles in your website builder's SEO settings.
 
@@ -323,15 +328,16 @@ The page title is the blue clickable headline in Google's results, and the text 
 
 ## O2 · Each page has one main heading
 
-The main heading, called "H1", is the big headline at the top of the page. It should match the title, so visitors know they've come to the right place.
+The main heading, often called "H1", is the big headline at the top of the page. It should agree with the title, so visitors know they've come to the right place. Google also looks at it when it writes the headline for your page in results.
 
-**How:** Look at the top of each page. In most website builders, the main heading style is called "Heading 1" or "H1". Use it once per page.
+**How:** Look at the top of each page and check one clear headline says what it's about. In most website builders, this style is called "Heading 1" or "H1". Google doesn't mind how many headings you use or in what order, so don't fuss over the rest.
 
+- [How Google creates title links](https://developers.google.com/search/docs/appearance/title-link)
 - [Google's SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
 
 ## O3 · Each page has a description that makes people click
 
-The meta description is a short summary that Google often shows under your title in results. It doesn't change your ranking, but a good one gets more people to click.
+The meta description is a short summary that Google sometimes shows under your title in results. Its job is to persuade people to click, so it should be different on every page.
 
 **How:** In your website builder's SEO settings, write one or two sentences per page: what's on it and why it's worth a click.
 
@@ -371,7 +377,7 @@ When someone shares your page on social media or in a chat app, the preview card
 
 ## O8 · Your site has an icon
 
-The favicon is the little icon on the browser tab. Google also shows it next to your site in search results.
+The favicon is the little icon on the browser tab. Google can also show it next to your site in search results.
 
 **How:** Look at your browser tab. If it's blank or shows your website builder's logo, upload your own icon in your site settings.
 
@@ -399,7 +405,7 @@ Why should Google show your page instead of the ten already there? Give it somet
 
 ## T3 · No copied or mass-produced pages
 
-Pages copied from other sites, churned out in bulk, or repeated with only a town name swapped look like spam to Google, and can drag down your whole site.
+Pages copied from other sites, churned out in bulk, or repeated with only a town name swapped break Google's spam rules. Sites that do this can rank lower or disappear from results.
 
 **How:** Look for groups of pages that are almost the same. Merge them into one, or rewrite each so it's genuinely different.
 
@@ -437,6 +443,7 @@ Old prices, out-of-date screenshots or advice that no longer works make visitors
 **How:** Go through your most important pages and fix anything out of date. Only change an "updated" date when you've really changed something.
 
 - [How Google handles page dates](https://developers.google.com/search/docs/appearance/publication-dates)
+- [Google on changing dates without changing content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
 
 ## T8 · You know what customers want to read
 
@@ -485,15 +492,16 @@ Structured data is hidden code that labels things on a page, such as "this is a 
 
 ## D2 · Structured data has no errors
 
-If structured data has mistakes, Google ignores it.
+Mistakes in structured data can stop your page getting the extras in search results.
 
-**How:** Paste a page address into the Rich Results Test and fix anything marked as an error. Warnings are optional.
+**How:** Paste a page address into the Rich Results Test and fix anything marked as an error. Items marked "valid" with warnings still work, so warnings can wait.
 
 - [Open the Rich Results Test](https://search.google.com/test/rich-results)
+- [Google's help: using the Rich Results Test](https://support.google.com/webmasters/answer/7445569)
 
 ## D3 · Structured data tells the truth
 
-The labels must match what visitors see. Fake star ratings, made-up reviews or prices that aren't on the page break Google's rules, and Google can remove the extras from your whole site.
+The labels must match what visitors see. Fake star ratings, made-up reviews or prices that aren't on the page break Google's rules. Google can then stop showing extras for your pages.
 
 **How:** Compare what the Rich Results Test finds with what's actually on the page.
 
@@ -510,7 +518,7 @@ The labels must match what visitors see. Fake star ratings, made-up reviews or p
 
 ## D5 · Breadcrumbs match your site
 
-Breadcrumbs show where a page sits on your site, like Home › Shoes › Running. Google can show them in results instead of the web address.
+Breadcrumbs show where a page sits on your site, like Home › Shoes › Running. On computers, Google can show them in results instead of the web address.
 
 **How:** If your pages show breadcrumbs, check that the Rich Results Test finds them and that they match your menu.
 
@@ -530,7 +538,7 @@ Links from other sites help you rank, so some people sell them. Google treats bo
 
 ## R2 · Paid links are labelled
 
-If you link to someone because they paid you, or it's an affiliate link, the link needs a label in the code: `rel="sponsored"`. Links that visitors post in comments or forums need `rel="ugc"`.
+If you link to someone because they paid you, or it's an affiliate link, the link needs a label in the code: `rel="sponsored"`. Google also recommends `rel="ugc"` for links that visitors post in comments or forums.
 
 **How:** Most website builders and affiliate plugins have a "sponsored" or "nofollow" option when you add a link.
 
@@ -594,14 +602,14 @@ Search Console has a setting for whether your site can appear in Google's AI sea
 
 Other AI companies also send robots to read websites, for their AI search or to train their models. You can allow or block each one.
 
-**How:** Decide which ones you want. Then check your robots.txt, and any service like Cloudflare that sits in front of your site, because some block AI robots by default.
+**How:** Decide which ones you want. Then check your robots.txt, and the settings of any service like Cloudflare that sits in front of your site, because these can block AI robots too.
 
 - [Introduction to robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro)
 - [Google's own crawlers](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers)
 
 ## A4 · Key facts are written as text
 
-AI tools and Google read text most reliably. If your prices, opening hours or address only appear inside an image or a video, they can be missed.
+Write your key facts as text on the page, not only inside an image or a video. This is common advice rather than a Google rule, but text is the clearest way to make sure search engines and AI tools pick up your prices, opening hours or address.
 
 **How:** Check that what you offer, your prices, where you are and who it's for are all written in normal text on the page.
 
@@ -609,9 +617,9 @@ AI tools and Google read text most reliably. If your prices, opening hours or ad
 
 ## A5 · You check how you're doing in AI search
 
-Search Console shows how your pages do in Google's AI features as well as in normal results.
+Search Console shows how people find you through Google's AI features, like AI Overviews and AI Mode.
 
-**How:** When you do your monthly Search Console check, look at AI performance too.
+**How:** When you do your monthly Search Console check, open the Insights report. It shows which searches brought your site up in AI answers, and how often AI answers on your topics link to you.
 
 - [Google's guide to its AI search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 
@@ -621,7 +629,7 @@ Skip any group that doesn't describe your site.
 
 ## L1 · Your Google Business Profile is complete
 
-For a local business, the Business Profile is what appears on Google Maps and in the map box in search results. It can bring in more customers than your website does.
+For a local business, the Business Profile is what appears on Google Maps and in the map box in search results. Google says complete, accurate, verified profiles are more likely to show up in local searches.
 
 **How:** Claim or create your profile and verify it. Then fill in everything: main category, opening hours, services, photos and description.
 
@@ -630,7 +638,7 @@ For a local business, the Business Profile is what appears on Google Maps and in
 
 ## L2 · Your name, address and phone match everywhere
 
-Google compares your business details across the web. Different versions, like an old address or another phone number, make it less sure about you.
+Your business details should be the same everywhere. Google says wrong details can stop your profile showing up. Matching them across other sites is common advice too, so customers don't find an old address or number.
 
 **How:** Compare your website, your Business Profile, your social media pages and directories like Yelp. Fix any differences.
 
@@ -650,6 +658,7 @@ If you have several branches, each needs its own page with its own address, open
 
 **How:** Make one page per real location and link them all from a "Locations" page.
 
+- [Google's spam policies: doorway pages](https://developers.google.com/search/docs/essentials/spam-policies)
 - [Local business structured data](https://developers.google.com/search/docs/appearance/structured-data/local-business)
 
 ## E1 · Your products are in Google Merchant Center
@@ -659,6 +668,7 @@ Merchant Center lets your products appear in Google Shopping and with prices in 
 **How:** Create an account and connect your shop. Most shop platforms have a Google integration. Check that prices and stock in Merchant Center match your site.
 
 - [Google Merchant Center](https://merchants.google.com/)
+- [Google's help: free product listings](https://support.google.com/merchants/answer/9199328)
 
 ## E2 · Product descriptions are your own
 
@@ -666,7 +676,7 @@ If you copy the manufacturer's description, hundreds of other shops have the sam
 
 **How:** Rewrite descriptions for your best sellers first. Add your own photos and the details customers ask you about.
 
-- [Google's ecommerce guide](https://developers.google.com/search/docs/specialty/ecommerce)
+- [Google on original content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
 
 ## E3 · Product pages include full details for Google
 
@@ -679,11 +689,12 @@ Product structured data lets Google show the price, stock, delivery cost and ret
 
 ## E4 · Sold-out products are handled well
 
-Deleting product pages loses their Google traffic, but keeping dead ones frustrates shoppers.
+Deleting product pages loses their Google traffic, but keeping dead ones frustrates shoppers. Google doesn't have one rule for this, so this is common practice.
 
 **How:** If a product is coming back, keep its page and say when. If it's gone for good, redirect it to a close alternative, or let it show "not found" if there isn't one.
 
-- [Google's ecommerce guide](https://developers.google.com/search/docs/specialty/ecommerce)
+- [Redirects and Google Search](https://developers.google.com/search/docs/crawling-indexing/301-redirects)
+- [Google's help: marking products out of stock](https://support.google.com/merchants/answer/6324448)
 
 ## I1 · Each language has its own address
 

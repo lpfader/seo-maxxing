@@ -2,7 +2,8 @@
 
 **A checklist that gets the most out of a website's SEO.** 84 checks in priority order, based on Google's own guidance (checked December 2026). Run it by hand or with a coding agent.
 
-➡️ **[Open the full checklist](CHECKLIST.md)**
+🌐 **[Use it on the website](https://lpfader.github.io/seo-maxxing/)**: tick checks, add notes, and download your audit.
+➡️ **[Read the full checklist](CHECKLIST.md)**
 
 ## How it works
 
@@ -70,6 +71,27 @@ claude "Audit https://example.com with the checklist"
 ```
 
 The agent follows [AGENTS.md](AGENTS.md): it fills in `audits/<domain>.md` with evidence for every item and a "Fix first" list at the top. Then ask for fixes by ID, for example "fix C8 and O1". Codex reads the same instructions: use `codex` instead of `claude`.
+
+## Editing the website
+
+The website builds itself from `CHECKLIST.md` every time it loads, so **to change a check, edit `CHECKLIST.md` and push**. Nothing else needs updating. Keep each check on one line in this form:
+
+```
+- [ ] **C1** (P1) 🔑 What must be true. *Check: how to check it.*
+```
+
+`## 1. Name` starts a numbered section, `### Name` a sub-group with a "Doesn't apply" button, and a `## Name` without a number (like "Skip these") becomes a card at the end.
+
+| To change | Edit |
+|---|---|
+| The checks | `CHECKLIST.md` |
+| Page wording (hero, "How it works", footer) | `index.html` |
+| Colours, fonts, spacing | `assets/style.css` (colours are variables at the top) |
+| Behaviour | `assets/app.js` |
+
+To preview locally, run `python -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly doesn't work, because browsers block it from reading `CHECKLIST.md`.
+
+The site is served by GitHub Pages from the `main` branch.
 
 ## Privacy
 

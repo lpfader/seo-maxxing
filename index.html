@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO Checklist: Every Check in Priority Order · seo-maxxing</title>
+  <meta name="description" content="A free, practical SEO checklist based on Google's own guidance. Work through crawling, speed, content, structured data and AI search in priority order, then save your audit as Markdown.">
+  <link rel="canonical" href="https://lpfader.github.io/seo-maxxing/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The SEO checklist">
+  <meta property="og:description" content="Every check that moves a website up in search, in the order that matters. Based on Google's own guidance.">
+  <meta property="og:url" content="https://lpfader.github.io/seo-maxxing/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b7a5c">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    try { var t = localStorage.getItem('seo-maxxing:theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#checklist">Skip to the checklist</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="seo-maxxing home">
+        <img src="assets/favicon.svg" alt="" width="28" height="28">
+        <span>seo-maxxing</span>
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#checklist">Checklist</a>
+        <a href="#skip-these">What to skip</a>
+        <a href="https://github.com/lpfader/seo-maxxing">GitHub</a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Based on Google's own guidance</p>
+        <h1>The SEO checklist</h1>
+        <p class="lede">Every check that moves a website up in search, in the order that matters. Tick them off here, save your audit, or hand the checklist to a coding agent.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#checklist" data-start-p1>Start with the P1 checks</a>
+          <a class="btn" href="https://github.com/lpfader/seo-maxxing">View on GitHub</a>
+        </div>
+        <dl class="hero-stats" id="hero-stats" aria-live="polite"></dl>
+      </div>
+    </section>
+
+    <section class="how wrap" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="section-title">How it works</h2>
+      <ol class="steps">
+        <li><span class="step-num">1</span><h3>Name the site</h3><p>Fill in the site, its main goal and the pages that matter most.</p></li>
+        <li><span class="step-num">2</span><h3>Start with P1</h3><p>P1 checks can keep pages out of Google entirely. Do them before anything else.</p></li>
+        <li><span class="step-num">3</span><h3>Record results</h3><p>Tick what passes. Mark the rest Fail, N/A or Needs you, with a note on what you saw.</p></li>
+        <li><span class="step-num">4</span><h3>Save the audit</h3><p>Download it as Markdown. Your progress also stays in this browser until you clear it.</p></li>
+      </ol>
+      <ul class="legend" aria-label="Labels">
+        <li><span class="pill p1">P1</span> Can keep pages out of search, or costs the most traffic</li>
+        <li><span class="pill p2">P2</span> Clear benefit on most sites</li>
+        <li><span class="pill p3">P3</span> Polish, once P1 and P2 are done</li>
+        <li><span class="pill key">🔑 Access</span> Needs a login (Search Console, analytics) or a decision from you</li>
+      </ul>
+    </section>
+
+    <section class="checklist wrap" id="checklist" aria-labelledby="checklist-title">
+      <h2 id="checklist-title" class="section-title">The checklist</h2>
+
+      <form class="audit-card" id="audit-fields" autocomplete="off" onsubmit="return false"></form>
+
+      <div class="toolbar" id="toolbar">
+        <div class="progress">
+          <div class="progress-text" id="progress-text" aria-live="polite">Loading…</div>
+          <div class="progress-bar" id="progress-bar" aria-hidden="true"></div>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-small btn-primary" type="button" id="btn-download">Download .md</button>
+          <button class="btn btn-small" type="button" id="btn-copy">Copy</button>
+          <button class="btn btn-small" type="button" id="btn-open">Open audit</button>
+          <button class="btn btn-small btn-ghost" type="button" id="btn-reset">Clear</button>
+          <input type="file" id="file-input" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+        </div>
+      </div>
+
+      <div class="filters" role="search">
+        <div class="segmented" role="group" aria-label="Filter by priority" id="filter-priority">
+          <button type="button" data-priority="all" aria-pressed="true">All</button>
+          <button type="button" data-priority="P1" aria-pressed="false">P1</button>
+          <button type="button" data-priority="P2" aria-pressed="false">P2</button>
+          <button type="button" data-priority="P3" aria-pressed="false">P3</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="filter-key"> <span>🔑 only</span></label>
+        <label class="toggle"><input type="checkbox" id="filter-open"> <span>Hide finished</span></label>
+        <label class="search">
+          <span class="visually-hidden">Search checks</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="filter-search" placeholder="Search checks, e.g. canonical">
+        </label>
+      </div>
+
+      <div class="layout">
+        <nav class="toc" id="toc" aria-label="Checklist sections"></nav>
+        <div class="sections" id="sections">
+          <noscript>
+            <p class="notice">This checklist needs JavaScript to be interactive. You can read it as plain text in <a href="https://github.com/lpfader/seo-maxxing/blob/main/CHECKLIST.md">CHECKLIST.md on GitHub</a>.</p>
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <div class="extras wrap" id="extras"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>The checklist lives in <a href="https://github.com/lpfader/seo-maxxing/blob/main/CHECKLIST.md">CHECKLIST.md</a>. <a href="https://github.com/lpfader/seo-maxxing/edit/main/CHECKLIST.md">Suggest an edit</a>.</p>
+      <p class="muted">Not affiliated with Google. Your audit is stored only in this browser.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

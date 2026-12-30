@@ -89,7 +89,7 @@ The website builds itself from two files every time it loads, so **edit them and
 
 To preview locally, run `python -m http.server` in this folder and open http://localhost:8000. Opening `index.html` directly doesn't work, because browsers block it from reading `CHECKLIST.md`.
 
-The site is served by GitHub Pages from the `main` branch.
+The site is served by GitHub Pages from the `main` branch. When you change `assets/style.css` or `assets/app.js`, also change the `?v=` tag after their names in `index.html`, so visitors' browsers fetch the new version instead of an old saved copy.
 
 ## Privacy
 

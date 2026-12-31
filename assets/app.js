@@ -258,7 +258,7 @@
 
     const tags = h('span', { class: 'item-tags' },
       it.priority && h('span', { class: `pill ${it.priority.toLowerCase()}` }, PRIORITY[it.priority]),
-      it.key && h('span', { class: 'pill key', title: 'You need to sign in to a tool like Search Console, or make a decision' }, '🔑 Needs a login'));
+      it.key && h('span', { class: 'pill key', title: 'You need to sign in to a tool like Search Console, or make a decision' }, 'Needs a login'));
 
     const summary = h('summary', null,
       h('span', { class: 'item-head' },

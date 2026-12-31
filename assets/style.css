@@ -3,25 +3,27 @@
    Light theme first, then dark (system setting or the toggle). */
 
 :root {
-  --bg: #f6f6f2;
+  --bg: #f7f5ff;
   --surface: #ffffff;
-  --surface-2: #f0f0ea;
-  --text: #16181b;
-  --muted: #5b6068;
-  --faint: #8a8f97;
-  --line: #e3e3dc;
-  --line-strong: #cfcfc6;
+  --surface-2: #efebfe;
+  --text: #1a1433;
+  --muted: #59517a;
+  --faint: #8a83a8;
+  --line: #e2dcf8;
+  --line-strong: #cfc6f2;
 
-  --accent: #0b7a5c;
-  --accent-strong: #095f48;
-  --accent-soft: #e2f3ec;
+  --accent: #6d28d9;
+  --accent-strong: #5b21b6;
+  --accent-soft: #ebe3ff;
   --on-accent: #ffffff;
+  --hero-a: #5b21b6;
+  --hero-b: #db2777;
 
   --danger: #c93a2b;
   --p1: #c93a2b;  --p1-soft: #fbe9e6;
   --p2: #9a5c06;  --p2-soft: #fbf0dc;
   --p3: #55606e;  --p3-soft: #eceef1;
-  --key: #7048c8; --key-soft: #efe9fb;
+  --key: #0f766e; --key-soft: #d5f7f1;
 
   --shadow: 0 1px 2px rgba(20, 20, 15, .05), 0 6px 24px rgba(20, 20, 15, .06);
   --radius: 16px;
@@ -36,10 +38,11 @@
   :root:not([data-theme="light"]) {
     --bg: #0e1012; --surface: #16191c; --surface-2: #1d2125; --text: #eceef0; --muted: #a2a8b0; --faint: #757c85;
     --line: #262a2f; --line-strong: #383d44;
-    --accent: #3fcf9c; --accent-strong: #6be0b6; --accent-soft: #12302a; --on-accent: #04140e;
+    --accent: #b69cff; --accent-strong: #d2c2ff; --accent-soft: #2a2145; --on-accent: #150b2e;
+    --hero-a: #4c1d95; --hero-b: #9d174d;
     --danger: #ff7b6b;
     --p1: #ff8a7a; --p1-soft: #3a1a17; --p2: #f2b45a; --p2-soft: #352813; --p3: #a7b0bd; --p3-soft: #23272c;
-    --key: #b49cff; --key-soft: #271f3d;
+    --key: #5eead4; --key-soft: #12302d;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .25);
     color-scheme: dark;
   }
@@ -47,10 +50,11 @@
 :root[data-theme="dark"] {
   --bg: #0e1012; --surface: #16191c; --surface-2: #1d2125; --text: #eceef0; --muted: #a2a8b0; --faint: #757c85;
   --line: #262a2f; --line-strong: #383d44;
-  --accent: #3fcf9c; --accent-strong: #6be0b6; --accent-soft: #12302a; --on-accent: #04140e;
+  --accent: #b69cff; --accent-strong: #d2c2ff; --accent-soft: #2a2145; --on-accent: #150b2e;
+    --hero-a: #4c1d95; --hero-b: #9d174d;
   --danger: #ff7b6b;
   --p1: #ff8a7a; --p1-soft: #3a1a17; --p2: #f2b45a; --p2-soft: #352813; --p3: #a7b0bd; --p3-soft: #23272c;
-  --key: #b49cff; --key-soft: #271f3d;
+  --key: #5eead4; --key-soft: #12302d;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .25);
   color-scheme: dark;
 }
@@ -133,11 +137,20 @@ details[open] > summary .chevron { transform: rotate(180deg); }
 
 .hero {
   padding: clamp(56px, 10vw, 112px) 0 clamp(48px, 7vw, 80px);
-  background:
-    radial-gradient(900px 400px at 85% -10%, var(--accent-soft), transparent 70%),
-    radial-gradient(600px 300px at -10% 110%, var(--key-soft), transparent 70%);
-  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
+  color: #fff;
 }
+.hero h1 { color: #fff; }
+.hero .lede { color: rgba(255, 255, 255, .9); }
+.hero .eyebrow { color: #fff; }
+.hero .eyebrow::before { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); }
+.hero .btn { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .55); color: #fff; }
+.hero .btn:hover { background: rgba(255, 255, 255, .24); }
+.hero .btn-primary, .hero .btn-primary:hover { background: #fff; border-color: #fff; color: var(--hero-a); }
+.hero .btn-primary:hover { background: rgba(255, 255, 255, .9); }
+.hero-stats > div { background: rgba(255, 255, 255, .12) !important; border-color: rgba(255, 255, 255, .3) !important; }
+.hero-stats dt { color: rgba(255, 255, 255, .85) !important; }
+.hero-stats dd { color: #fff; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-weight: 700; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
 .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .hero h1 { margin-top: 18px; font-size: clamp(2.5rem, 7vw, 4.5rem); font-weight: 800; letter-spacing: -0.045em; max-width: 15ch; }
@@ -159,7 +172,7 @@ details[open] > summary .chevron { transform: rotate(180deg); }
 .steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; grid-template-columns: 1fr; }
 @media (min-width: 800px) { .steps { grid-template-columns: repeat(3, 1fr); } }
 .steps li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-.step-num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+.step-num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 800; }
 .steps h3 { margin-top: 14px; font-size: 1.1rem; }
 .steps p { margin-top: 6px; color: var(--muted); font-size: .95rem; }
 
@@ -184,7 +197,7 @@ details[open] > summary .chevron { transform: rotate(180deg); }
 .progress-text { font-size: .95rem; color: var(--muted); }
 .progress-text strong { color: var(--text); }
 .progress-bar { height: 10px; margin-top: 8px; border-radius: 999px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--line); }
-.progress-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .4s ease; }
+.progress-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--hero-a), var(--hero-b)); border-radius: 999px; transition: width .4s ease; }
 
 .segmented { display: inline-flex; max-width: 100%; overflow-x: auto; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
 .segmented button { flex: none; border: 0; background: transparent; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: .875rem; font-weight: 650; color: var(--muted); cursor: pointer; white-space: nowrap; }
@@ -298,6 +311,7 @@ details[open] > summary .chevron { transform: rotate(180deg); }
   .site-header, .hero-actions, .segmented, .toc, .skip-link, .reset-row, .site-footer, .chevron { display: none !important; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .hero { padding: 0 0 12pt; background: none; border: 0; }
+  .hero h1, .hero .lede, .hero .eyebrow, .hero-stats dt, .hero-stats dd { color: #000 !important; }
   .toolbar { position: static; background: none; border: 0; backdrop-filter: none; }
   .layout { display: block; }
   .cl-section, .extra { box-shadow: none; }
